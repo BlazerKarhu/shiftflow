@@ -3,6 +3,8 @@ import type {
 } from '../../../shared/types/demo-api.ts'
 
 const storageKey = 'shiftflow-demo-session'
+const requestTimeout = 8_000
+const startupTimeout = 75_000
 
 export class DemoRequestError extends Error {
   readonly code: DemoErrorResponse['error']['code'] | undefined
@@ -22,7 +24,9 @@ export function describeRequestError(error: unknown): string {
   return error instanceof DemoRequestError ? error.message : 'Toiminto epäonnistui. Yritä uudelleen.'
 }
 
-async function request<T>(path: string, method: string, sessionId?: string, employeeId?: number): Promise<T> {
+async function request<T>(
+  path: string, method: string, sessionId?: string, employeeId?: number, timeout = requestTimeout,
+): Promise<T> {
   const headers: Record<string, string> = {}
   if (sessionId) headers['X-Demo-Session'] = sessionId
   if (employeeId !== undefined) headers['Content-Type'] = 'application/json'
@@ -34,7 +38,7 @@ async function request<T>(path: string, method: string, sessionId?: string, empl
       headers,
       body: employeeId === undefined ? undefined : JSON.stringify({ employeeId }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(timeout),
     })
   } catch {
     throw new DemoRequestError('Palvelimeen ei saatu yhteyttä. Yritä uudelleen.')
@@ -67,12 +71,14 @@ export function createDemoClient() {
   }
 
   return {
-    async snapshot() {
+    async snapshot(starting = false) {
+      const timeout = starting ? startupTimeout : requestTimeout
       if (!sessionId) {
-        const session = await request<DemoSession>('/demo/sessions', 'POST')
+        const session = await request<DemoSession>('/demo/sessions', 'POST', undefined, undefined, timeout)
         remember(session.sessionId)
+        return request<DemoSnapshot>('/demo', 'GET', sessionId)
       }
-      return request<DemoSnapshot>('/demo', 'GET', sessionId)
+      return request<DemoSnapshot>('/demo', 'GET', sessionId, undefined, timeout)
     },
     discardSession: () => remember(),
     replacements: (shiftId: number) => request<ReplacementOptions>(`/shifts/${shiftId}/replacements`, 'GET', sessionId),

@@ -53,7 +53,7 @@ async function loadDashboard() {
   error.value = ''
   try {
     try {
-      snapshot.value = await client.snapshot()
+      snapshot.value = await client.snapshot(true)
     } catch (failure) {
       if (!isExpiredSession(failure)) throw failure
       client.discardSession()
@@ -204,7 +204,7 @@ onMounted(loadDashboard)
 
     <p v-if="notice" class="feedback feedback-success" role="status">{{ notice }}</p>
     <p v-if="error" class="feedback feedback-error" role="alert">{{ error }}</p>
-    <p v-if="loading" class="loading-panel" role="status">Ladataan vuoroja…</p>
+    <p v-if="loading" class="loading-panel" role="status">Ladataan vuoroja… Demo voi käynnistyä noin minuutin ajan tauon jälkeen.</p>
     <button v-else-if="!snapshot" class="button button-primary" type="button" @click="loadDashboard">
       Yritä uudelleen
     </button>

@@ -2,6 +2,10 @@
 
 ShiftFlow is a browser-based scheduling demo for cleaning supervisors. The Finnish dashboard shows shifts, staffing counts, absences, and employee availability. Supervisors can record a full-day absence, see why each employee is eligible or ineligible for a released shift, and assign a replacement.
 
+**Public demo:** [shiftflow-demo.onrender.com](https://shiftflow-demo.onrender.com/)
+
+After inactivity, the first visit may take about a minute while the free Render service wakes up. Wait for the dashboard to load. If it shows an error, select **Yritä uudelleen**.
+
 ## Stack and prerequisites
 
 The frontend uses Vue 3, Vite, TypeScript and Tailwind CSS. The backend uses standalone Fastify, TypeScript, Zod for request validation, and Kysely and better-sqlite3 for SQLite. ESLint, vue-tsc and Vitest provide local checks.
@@ -17,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies relative `/api` requests to Fastify on port 3000. You can also query http://127.0.0.1:3000/api/health directly.
+Open http://localhost:5173. Vite proxies relative `/api` requests to Fastify on port 3000. You can also query http://127.0.0.1:3000/api/health directly. To try the workflow on Render, open the public demo above.
 
 1. Select **Aino Usvalehto** under **Kirjaa poissaolo**, submit, and confirm the absence. This releases her 08.00 and 13.00 shifts.
 2. Under **Vuorot ilman tekijää**, open the 08.00 shift and assign **Oskari Pilvipuro**.
@@ -55,9 +59,9 @@ npm run start
 
 Open http://127.0.0.1:3000. Fastify serves both the built frontend and the API. Set the `HOST` and `PORT` environment variables before startup to override the defaults of `127.0.0.1` and `3000`. Keep the `dist/frontend` and `dist/backend` directories together when running the build.
 
-## Deploy the demo on Render
+## Render deployment
 
-In the Render Dashboard, create a **Blueprint** from the repository using [render.yaml](render.yaml). The Blueprint configures one Free Node.js web service in Frankfurt. It pins Node.js to 24.16.0, runs `npm ci --include=dev && npm run build`, and starts the server with `npm start`. Fastify binds to `0.0.0.0` on Render's assigned port and serves the dashboard and API on the same origin.
+The demo is deployed on Render. To reproduce the deployment, create a **Blueprint** in the Render Dashboard from the repository using [render.yaml](render.yaml). The Blueprint configures one Free Node.js web service in Frankfurt. It pins Node.js to 24.16.0, runs `npm ci --include=dev && npm run build`, and starts the server with `npm start`. Fastify binds to `0.0.0.0` on Render's assigned port and serves the dashboard and API on the same origin.
 
 Render checks `/api/health`. After deploying, open the assigned service URL and run the absence, replacement, and reset workflow above.
 

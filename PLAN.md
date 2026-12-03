@@ -1,6 +1,6 @@
 ﻿# ShiftFlow implementation plan
 
-ShiftFlow will help cleaning supervisors handle unexpected absences and fill affected shifts without introducing scheduling conflicts.
+ShiftFlow helps cleaning supervisors handle unexpected absences and fill affected shifts without introducing scheduling conflicts.
 
 ## Stack and architecture
 
@@ -14,7 +14,7 @@ Keep frontend code in `frontend/`, backend code in `backend/`, and scheduling ty
 2. **Domain and database, implemented.** Verified prebuilt better-sqlite3 on Node.js 24 and Windows x64. Added the initial Kysely migration, a fixed fictional demo dataset, and isolated tests for scheduling rules and SQLite constraints.
 3. **Backend, implemented.** Added validated Fastify routes, transactional absence and assignment changes, isolated demo sessions and reset. Integration tests cover the workflow, conflicting assignments, validation, expiry and isolation.
 4. **Frontend, implemented.** The Finnish dashboard shows staffing counts and employee availability, and supports absence registration, replacement selection and reset. Verified the workflows, empty replacement state and network retry in Edge at desktop and mobile widths.
-5. **Delivery, locally verified and configured for Render.** The production server serves the dashboard and built assets. A production smoke test verified absence registration, replacement assignment, the shift with no eligible replacement, and reset. The Render Blueprint configures one Free web service in Frankfurt. Connecting a Git repository to Render, deploying and checking the public URL in an external browser remain pending.
+5. **Delivery, deployed.** The [public demo](https://shiftflow-demo.onrender.com/) runs on Render. The Blueprint configures one Free web service in Frankfurt. A local production smoke test verified absence registration, replacement assignment, the shift with no eligible replacement, and reset.
 
 ## Decisions and limitations
 
